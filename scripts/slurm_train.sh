@@ -25,7 +25,7 @@
 #   MEM_PER_CPU     Memory per CPU in MB (default: 8192 -> 32 GB total at CPUS=4)
 #   GPU             GPU gres spec passed to --gres=gpu: (default: 1)
 #   PARTITION       SLURM partition name (default: main)
-#   EXCLUDE         Comma-separated nodes to exclude (default: dgx-station)
+#   EXCLUDE         Comma-separated nodes to exclude (default: none)
 #   GPU_CONSTRAINT  SLURM --constraint feature for GPU VRAM (default: vram24gb)
 #   MAIL            e-mail for SLURM notifications (optional)
 #   PROJECT_DIR     Absolute path to repo root (default: this script's parent dir)
@@ -62,7 +62,7 @@ CPUS="${CPUS:-4}"
 MEM_PER_CPU="${MEM_PER_CPU:-8192}"
 GPU="${GPU:-1}"
 PARTITION="${PARTITION:-main}"
-EXCLUDE="${EXCLUDE:-dgx-station}"
+EXCLUDE="${EXCLUDE:-}"
 GPU_CONSTRAINT="${GPU_CONSTRAINT:-vram24gb}"
 MAIL="${MAIL:-}"
 PROJECT_DIR="${PROJECT_DIR:-$(cd "${SCRIPT_DIR}/.." && pwd)}"
@@ -111,7 +111,7 @@ echo "  GPUs:         $GPU"
 echo "  CPUs/task:    $CPUS"
 echo "  Mem/CPU:      ${MEM_PER_CPU}M"
 echo "  Partition:    $PARTITION"
-echo "  Exclude:      $EXCLUDE"
+echo "  Exclude:      ${EXCLUDE:-<none>}"
 echo "  GPU constr.:  $GPU_CONSTRAINT"
 echo "  Project dir:  $PROJECT_DIR"
 echo "  Extra args:   ${EXTRA_ARGS:-<none>}"
