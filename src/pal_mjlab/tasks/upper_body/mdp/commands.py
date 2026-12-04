@@ -341,7 +341,7 @@ class UpperBodyGoalCommandCfg(CommandTermCfg):
   move_angular_speed_range: tuple[float, float] = (0.3, 1.2)
   """Mean angular speed of a move, rad/s."""
   min_move_time: float = 0.3
-  hold_time_range: tuple[float, float] = (0.5, 3.0)
+  hold_time_range: tuple[float, float] = (5.0, 5.0)
   """How long the goal stays put after arriving, s."""
 
   # The base class's timer is overwritten per segment (move + hold); this range is unused.

@@ -289,3 +289,44 @@ def test_moving_goals_are_continuous(env):
     assert torch.all(jump[same_segment] <= speed_max * env.step_dt * 1.05 + 1e-5)
     prev, prev_end = cmd.goal.clone(), cmd._end.clone()
   env.reset()
+
+
+def test_goal_stays_put_for_five_seconds(env):
+  """A new target is drawn no sooner than 5 s after the previous one."""
+  env.reset()
+  cmd = env.command_manager.get_term(COMMAND)
+  zero = torch.zeros(
+    env.num_envs, env.action_manager.total_action_dim, device=env.device
+  )
+  since = torch.zeros(env.num_envs, device=env.device)
+  prev = cmd.target_index.clone()
+  changes = 0
+  for _ in range(600):
+    env.step(zero)
+    since += env.step_dt
+    changed = cmd.target_index != prev
+    assert torch.all(since[changed] >= 5.0 - 1e-4)
+    changes += int(changed.sum())
+    since[changed] = 0.0
+    prev = cmd.target_index.clone()
+  assert changes > 0
+  env.reset()
+
+
+# -- rewards -----------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("side", ["left", "right"])
+def test_orientation_reward_reaches_far_goals(side):
+  """Regression (ub-v1): a typical goal is ~1.9 rad from the hand's orientation. With only the
+  0.6 and 0.15 rad kernels the reward there was ~0 and flat, and orientation was never learned."""
+
+  def reward(error: float) -> float:
+    return sum(
+      t.weight * math.exp(-((error / t.params["std"]) ** 2))
+      for t in kangaroo_upper_body_tracking_env_cfg().rewards.values()
+      if t.params.get("error_key") == f"{side}_ori"
+    )
+
+  assert reward(1.9) > 0.2
+  assert reward(1.4) - reward(1.9) > 0.1

@@ -40,7 +40,7 @@ one configuration, so they are jointly feasible. Sample 0 is the default pose.
 
 An episode starts with the goal at the default pose. It then runs segments: draw a new bank
 sample and either **step** there (planner or waypoint style) or **move** there on a min-jerk
-path at 0.1-0.5 m/s (teleoperation or streaming style). Then hold for 0.5-3 s.
+path at 0.1-0.5 m/s (teleoperation or streaming style). Then hold for 5 s.
 
 ## Observations (actor, 103-D; the deployment contract)
 
@@ -63,7 +63,7 @@ The URDF that `pal_policy_inferer` uses (KDL) and this MJCF give identical TCP a
 ## Rewards
 
 - Tracking: `exp(-(e/std)^2)` with a coarse and a fine kernel per hand, for position (0.2 m /
-  3 cm) and orientation (0.6 / 0.15 rad), plus torso orientation (0.2 rad).
+  3 cm) and orientation (0.6 / 0.15 rad, plus a far 2.0 rad kernel), plus torso orientation (0.2 rad).
 - Smoothness: action rate, joint velocity and acceleration.
 - Limits: joint limits; torque above 80 % of the effort limit.
 - Collisions: arm-vs-robot contacts (contact sensor); approach to the trunk keep-out box.

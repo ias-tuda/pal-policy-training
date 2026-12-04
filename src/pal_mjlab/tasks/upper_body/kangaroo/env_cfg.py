@@ -172,10 +172,14 @@ def _rewards() -> dict[str, RewardTermCfg]:
 
   return {
     # Tracking: a coarse and a fine kernel per hand position, the same for orientation.
+    # Orientation has a third, far kernel: bank goals are ~1.9 rad from the hand on average,
+    # where the 0.6 rad kernel is flat at ~0 (ub-v1 never learned orientation).
     "left_pos": track("left_pos", 0.20, 1.0),
     "left_pos_fine": track("left_pos", 0.03, 1.0),
     "right_pos": track("right_pos", 0.20, 1.0),
     "right_pos_fine": track("right_pos", 0.03, 1.0),
+    "left_ori_far": track("left_ori", 2.0, 1.0),
+    "right_ori_far": track("right_ori", 2.0, 1.0),
     "left_ori": track("left_ori", 0.6, 0.5),
     "left_ori_fine": track("left_ori", 0.15, 0.5),
     "right_ori": track("right_ori", 0.6, 0.5),
